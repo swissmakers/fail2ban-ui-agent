@@ -567,11 +567,12 @@ func (s *Server) handleFiltersTest(w http.ResponseWriter, r *http.Request) {
 		FilterName    string   `json:"filterName"`
 		LogLines      []string `json:"logLines"`
 		FilterContent string   `json:"filterContent"`
+		Verbose       bool     `json:"verbose"`
 	}
 	if !decodeJSON(w, r, &req) {
 		return
 	}
-	out, path, exitCode, err := s.svc.TestFilter(r.Context(), req.FilterName, req.LogLines, req.FilterContent)
+	out, path, exitCode, err := s.svc.TestFilter(r.Context(), req.FilterName, req.LogLines, req.FilterContent, req.Verbose)
 	if err != nil {
 		status, code := errorStatus(err)
 		resp := map[string]any{"error": err.Error(), "output": out, "filterPath": path}
@@ -581,7 +582,7 @@ func (s *Server) handleFiltersTest(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, status, resp)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"output": out, "filterPath": path, "exitCode": exitCode})
+	writeJSON(w, http.StatusOK, map[string]any{"output": out, "filterPath": path, "exitCode": exitCode, "verbose": req.Verbose})
 }
 
 // Reports whether a listen host binds only the loopback interface

@@ -292,7 +292,7 @@ func TestTestFilterStagesIncludes(t *testing.T) {
 	fakeTools(t, map[string]string{"fail2ban-regex": listFilterDir})
 
 	content := "[INCLUDES]\nbefore = common.conf ../escape.conf ../../etc/passwd\n         d1.conf\nafter = sshd.conf evil.sh\n[Definition]\nfailregex = ^<HOST>$\n"
-	out, path, code, err := NewService(root, "/var/log").TestFilter(context.Background(), "sshd", []string{"1.2.3.4"}, content)
+	out, path, code, err := NewService(root, "/var/log").TestFilter(context.Background(), "sshd", []string{"1.2.3.4"}, content, false)
 	if err != nil || code != 0 {
 		t.Fatalf("TestFilter() = code %d, err %v", code, err)
 	}
@@ -320,16 +320,24 @@ func TestTestFilterExitCodes(t *testing.T) {
 	s := NewService(root, "/var/log")
 
 	fakeTools(t, map[string]string{"fail2ban-regex": "echo 'ERROR: No failure-id group'; exit 255\n"})
-	out, path, code, err := s.TestFilter(context.Background(), "sshd", []string{"line"}, "")
+	out, path, code, err := s.TestFilter(context.Background(), "sshd", []string{"line"}, "", false)
 	if err != nil || code != 255 || !strings.Contains(out, "failure-id") || path != filepath.Join(root, "filter.d", "sshd.conf") {
 		t.Fatalf("normal non-zero exit: out=%q path=%s code=%d err=%v", out, path, code, err)
 	}
 
+	fakeTools(t, map[string]string{"fail2ban-regex": "echo \"args: $*\"\n"})
+	for _, verbose := range []bool{true, false} {
+		out, _, _, err := s.TestFilter(context.Background(), "sshd", []string{"line"}, "", verbose)
+		if err != nil || strings.HasPrefix(out, "args: -v ") != verbose {
+			t.Fatalf("verbose=%t: out=%q err=%v", verbose, out, err)
+		}
+	}
+
 	fakeTools(t, map[string]string{})
-	if _, _, _, err := s.TestFilter(context.Background(), "sshd", []string{"line"}, ""); err == nil {
+	if _, _, _, err := s.TestFilter(context.Background(), "sshd", []string{"line"}, "", false); err == nil {
 		t.Fatal("missing fail2ban-regex must be an error")
 	}
-	if _, _, _, err := s.TestFilter(context.Background(), "nope", nil, ""); !errors.Is(err, ErrNotFound) {
+	if _, _, _, err := s.TestFilter(context.Background(), "nope", nil, "", false); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("unknown filter: %v", err)
 	}
 }

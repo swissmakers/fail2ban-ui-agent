@@ -172,7 +172,7 @@ Jail and filter names use letters, digits, `_` and `-` and must not start with `
 | `PUT` | `/v1/filters/{name}` | Write filter `.local` |
 | `POST` | `/v1/filters` | Create filter |
 | `DELETE` | `/v1/filters/{name}` | Delete `filter.d/{name}.local` and `filter.d/{name}.conf` |
-| `POST` | `/v1/filters/test` | Run `fail2ban-regex`; returns `{"output","filterPath","exitCode"}` for every completed run, `500` only when it could not run. Files named in the filter’s `[INCLUDES]` are copied from `filter.d` (with their `.local` files, up to 3 levels) so unsaved filter content is tested exactly as Fail2ban would load it |
+| `POST` | `/v1/filters/test` | Run `fail2ban-regex`; returns `{"output","filterPath","exitCode","verbose"}` for every completed run, `500` only when it could not run. Files named in the filter’s `[INCLUDES]` are copied from `filter.d` (with their `.local` files, up to 3 levels) so unsaved filter content is tested exactly as Fail2ban would load it. Send `"verbose":true` to list the IP and time of every match (`fail2ban-regex -v`) |
 
 ### 3.4. Error codes
 

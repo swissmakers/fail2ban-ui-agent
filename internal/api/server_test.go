@@ -533,3 +533,16 @@ func TestFiltersTestEndpoint(t *testing.T) {
 		})
 	}
 }
+
+// Fail2ban-UI tells the user to update the agent when the reply does not confirm the option.
+func TestFiltersTestConfirmsVerbose(t *testing.T) {
+	fakeTools(t, map[string]string{"fail2ban-regex": "echo \"args: $*\"\n"})
+	h := newHarness(t)
+	for _, verbose := range []bool{true, false} {
+		body := fmt.Sprintf(`{"filterName":"sshd","logLines":["x"],"filterContent":"[Definition]\nfailregex = ^<HOST>$\n","verbose":%t}`, verbose)
+		got := decode(t, h.do(http.MethodPost, "/v1/filters/test", body, true))
+		if got["verbose"] != verbose || strings.HasPrefix(got["output"].(string), "args: -v ") != verbose {
+			t.Fatalf("verbose=%t: body=%v", verbose, got)
+		}
+	}
+}

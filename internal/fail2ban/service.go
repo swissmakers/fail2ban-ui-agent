@@ -431,7 +431,8 @@ func filterNamesFromEntries(entries []fs.DirEntry) []string {
 }
 
 // TestFilter runs fail2ban-regex; any normal exit returns its exit code, err is set only when it could not run.
-func (s *Service) TestFilter(ctx context.Context, filterName string, logLines []string, filterContent string) (string, string, int, error) {
+// With verbose, the output lists the IP and time of every match.
+func (s *Service) TestFilter(ctx context.Context, filterName string, logLines []string, filterContent string, verbose bool) (string, string, int, error) {
 	if err := ValidateFilterName(filterName); err != nil {
 		return "", "", 0, err
 	}
@@ -466,7 +467,11 @@ func (s *Service) TestFilter(ctx context.Context, filterName string, logLines []
 	}
 	ctx, cancel := context.WithTimeout(ctx, longCommandTimeout)
 	defer cancel()
-	out, err := exec.CommandContext(ctx, "fail2ban-regex", logPath, filterPath).CombinedOutput()
+	args := []string{logPath, filterPath}
+	if verbose {
+		args = append([]string{"-v"}, args...)
+	}
+	out, err := exec.CommandContext(ctx, "fail2ban-regex", args...).CombinedOutput()
 	if err == nil {
 		return string(out), filterPath, 0, nil
 	}
