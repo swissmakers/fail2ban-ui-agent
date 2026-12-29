@@ -324,13 +324,11 @@ The **root `Dockerfile`** in this directory produces an image that:
 
 ## 8. Packaging
 
-For **systemd** unit files and an **RPM spec** skeleton (needs to be finished), see here:
+Signed RPM and DEB packages for Enterprise Linux 9 and 10, Debian 12 and 13 and Ubuntu 24.04 are in the Swissmakers repository, for x86_64 and ARM: <https://repo.swissmakers.ch/fail2ban-ui/>. The installation creates a random `AGENT_SECRET` for the host.
 
-- `packaging/README.md`
-- `packaging/systemd/fail2ban-ui-agent.service`
-- `packaging/rpm/fail2ban-ui-agent.spec`
+[`packaging/README.md`](packaging/README.md) describes the installation, the settings of the service and how the packages are built.
 
-The agent version is defined in `internal/version/version.go`; CI tags images with it.
+The agent version is defined in `internal/version/version.go`; CI tags images with it and names the packages after it.
 
 
 ## 9. License

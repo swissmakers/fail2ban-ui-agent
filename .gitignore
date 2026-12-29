@@ -22,3 +22,6 @@ go.work.sum
 # Editor/IDE
 # .idea/
 # .vscode/
+
+# Packages from packaging/build.sh
+/dist/
