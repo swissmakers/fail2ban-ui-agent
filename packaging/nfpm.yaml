@@ -1,0 +1,47 @@
+# Fail2ban UI - A Swiss made, management interface for Fail2ban.
+#
+# Copyright (C) 2026 Swissmakers GmbH (https://swissmakers.ch)
+# Licensed under the GNU Affero General Public License, Version 3 (AGPL-3.0)
+#
+# RPM and DEB package of the agent, built by packaging/build.sh. The binary is static, so one package per format and
+# architecture fits every supported distribution
+
+name: fail2ban-ui-agent
+arch: ${ARCH}
+platform: linux
+version: ${VERSION}
+version_schema: none
+release: "1"
+section: admin
+maintainer: Swissmakers GmbH <info@swissmakers.ch>
+vendor: Swissmakers GmbH
+homepage: https://github.com/swissmakers/fail2ban-ui-agent
+license: AGPL-3.0-only
+description: |
+  Agent that connects a Fail2ban host to Fail2ban-UI
+  Small HTTP service with an authenticated API for jails, filters, bans and
+  service control. It reports bans to Fail2ban-UI and supervises Fail2ban.
+
+contents:
+  - src: dist/linux-${ARCH}/fail2ban-ui-agent
+    dst: /usr/bin/fail2ban-ui-agent
+    expand: true
+    file_info: { mode: 0755 }
+  - src: packaging/systemd/fail2ban-ui-agent.service
+    dst: /usr/lib/systemd/system/fail2ban-ui-agent.service
+    file_info: { mode: 0644 }
+  - src: LICENSE
+    dst: /usr/share/doc/fail2ban-ui-agent/copyright
+    file_info: { mode: 0644 }
+
+overrides:
+  rpm:
+    # "fail2ban" would also bring fail2ban-firewalld, which changes the default ban action of the host
+    depends: [fail2ban-server]
+  deb:
+    depends: [fail2ban]
+
+scripts:
+  postinstall: packaging/postinstall.sh
+  preremove: packaging/preremove.sh
+  postremove: packaging/postremove.sh
